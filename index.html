@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Dodge - 2D Arcade Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0f0c29;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #4fc3f7;
+            text-shadow: 0 0 15px rgba(79, 195, 247, 0.7);
+            font-size: 3rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            color: #b3e5fc;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        #game-container {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.4);
+            margin: 0 auto 25px;
+            background: #0a192f;
+            border: 2px solid #1a3a5f;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(16, 20, 48, 0.8);
+            padding: 15px 25px;
+            border-radius: 10px;
+            min-width: 170px;
+            border: 1px solid #2a3f6e;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #b3e5fc;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            text-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: #4fc3f7;
+            color: #0a192f;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.5);
+            min-width: 140px;
+        }
+        
+        button:hover {
+            background: #29b6f6;
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.7);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background: #546e7a;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .keyboard-controls {
+            background: rgba(16, 20, 48, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            border: 1px solid #2a3f6e;
+        }
+        
+        .keyboard-controls h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .keys {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .key {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .key-box {
+            width: 60px;
+            height: 60px;
+            background: rgba(79, 195, 247, 0.2);
+            border: 2px solid #4fc3f7;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 5px 0 rgba(79, 195, 247, 0.3);
+        }
+        
+        .key-label {
+            font-size: 0.9rem;
+            color: #b3e5fc;
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .mobile-btn {
+            background: rgba(79, 195, 247, 0.3);
+            color: white;
+            border: 2px solid #4fc3f7;
+            padding: 18px 25px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            min-width: 90px;
+            box-shadow: 0 5px 0 rgba(79, 195, 247, 0.3);
+        }
+        
+        .mobile-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        
+        .instructions {
+            margin-top: 25px;
+            color: #b3e5fc;
+            font-size: 1rem;
+            line-height: 1.6;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .game-info {
+            margin-top: 30px;
+            color: #78909c;
+            font-size: 0.9rem;
+            border-top: 1px solid #2a3f6e;
+            padding-top: 15px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .stat-box {
+                min-width: 140px;
+                padding: 12px 20px;
+            }
+            
+            .stat-value {
+                font-size: 1.7rem;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-width: 120px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .stat-box {
+                min-width: 100%;
+            }
+            
+            .control-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SPACE DODGE</h1>
+            <p class="subtitle">Navigate through the asteroid field and survive as long as you can!</p>
+        </header>
+        
+        <div id="game-container"></div>
+        
+        <div class="game-stats">
+            <div class="stat-box">
+                <div class="stat-label">HIGH SCORE</div>
+                <div class="stat-value" id="high-score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">CURRENT SCORE</div>
+                <div class="stat-value" id="current-score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">ASTEROIDS DODGED</div>
+                <div class="stat-value" id="asteroids-dodged">0</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-buttons">
+                <button id="start-btn">START GAME</button>
+                <button id="pause-btn" disabled>PAUSE</button>
+                <button id="restart-btn" disabled>RESTART</button>
+                <button id="share-btn">SHARE SCORE</button>
+            </div>
+        </div>
+        
+        <div class="mobile-controls">
+            <div class="key">
+                <button class="mobile-btn" id="left-btn">←</button>
+                <div class="key-label">LEFT</div>
+            </div>
+            <div class="key">
+                <button class="mobile-btn" id="up-btn">↑</button>
+                <div class="key-label">UP</div>
+            </div>
+            <div class="key">
+                <button class="mobile-btn" id="down-btn">↓</button>
+                <div class="key-label">DOWN</div>
+            </div>
+            <div class="key">
+                <button class="mobile-btn" id="right-btn">→</button>
+                <div class="key-label">RIGHT</div>
+            </div>
+        </div>
+        
+        <div class="keyboard-controls">
+            <h3>KEYBOARD CONTROLS</h3>
+            <div class="keys">
+                <div class="key">
+                    <div class="key-box">W</div>
+                    <div class="key-label">UP</div>
+                </div>
+                <div class="key">
+                    <div class="key-box">A</div>
+                    <div class="key-label">LEFT</div>
+                </div>
+                <div class="key">
+                    <div class="key-box">S</div>
+                    <div class="key-label">DOWN</div>
+                </div>
+                <div class="key">
+                    <div class="key-box">D</div>
+                    <div class="key-label">RIGHT</div>
+                </div>
+                <div class="key">
+                    <div class="key-box">SPACE</div>
+                    <div class="key-label">PAUSE</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p>Control your spaceship with keyboard or touch controls to avoid the incoming asteroids.</p>
+            <p>Your score increases the longer you survive. Try to beat your high score!</p>
+        </div>
+        
+        <div class="game-info">
+            <p>Built with Phaser 3 | Optimized for performance | Responsive design for all devices</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game configuration
+            const config = {
+                type: Phaser.AUTO,
+                width: 800,
+                height: 600,
+                parent: 'game-container',
+                backgroundColor: '#0a192f',
+                physics: {
+                    default: 'arcade',
+                    arcade: {
+                        gravity: { y: 0 },
+                        debug: false
+                    }
+                },
+                scene: {
+                    preload: preload,
+                    create: create,
+                    update: update
+                }
+            };
+
+            // Game variables
+            let game = new Phaser.Game(config);
+            let player;
+            let asteroids;
+            let stars;
+            let cursors;
+            let score = 0;
+            let highScore = localStorage.getItem('spaceDodgeHighScore') || 0;
+            let asteroidsDodged = 0;
+            let gameStarted = false;
+            let gamePaused = false;
+            let spawnTimer = 0;
+            let scoreText;
+            let gameOver = false;
+            let asteroidSpawnRate = 1000; // Start with 1 asteroid per second
+            let asteroidSpeed = 150; // Start with slower asteroids
+            
+            // Mobile control state
+            let leftBtn = false;
+            let rightBtn = false;
+            let upBtn = false;
+            let downBtn = false;
+            
+            // UI elements
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const shareBtn = document.getElementById('share-btn');
+            
+            // Update stats display
+            function updateStats() {
+                document.getElementById('high-score').textContent = Math.floor(highScore);
+                document.getElementById('current-score').textContent = Math.floor(score);
+                document.getElementById('asteroids-dodged').textContent = asteroidsDodged;
+            }
+            
+            // Preload assets
+            function preload() {
+                // In a real project, you would load actual images and sprites
+                // For this demo, we'll create them programmatically
+            }
+            
+            // Create game objects
+            function create() {
+                // Create starfield background
+                stars = this.add.group();
+                for (let i = 0; i < 200; i++) {
+                    let x = Phaser.Math.Between(0, config.width);
+                    let y = Phaser.Math.Between(0, config.height);
+                    let size = Phaser.Math.Between(1, 3);
+                    let star = this.add.circle(x, y, size, 0xffffff, Phaser.Math.FloatBetween(0.5, 1));
+                    stars.add(star);
+                }
+                
+                // Create player (spaceship)
+                player = this.add.triangle(
+                    config.width / 2, 
+                    config.height - 100, 
+                    0, 30, 15, 0, 30, 30, 
+                    0x4fc3f7
+                );
+                player.setStrokeStyle(2, 0x29b6f6);
+                this.physics.add.existing(player);
+                player.body.setCollideWorldBounds(true);
+                
+                // Create asteroids group
+                asteroids = this.physics.add.group();
+                
+                // Set up collisions
+                this.physics.add.collider(player, asteroids, hitAsteroid, null, this);
+                
+                // Set up keyboard controls
+                cursors = this.input.keyboard.createCursorKeys();
+                this.wasd = this.input.keyboard.addKeys('W,A,S,D');
+                
+                // Set up mobile controls
+                setupMobileControls();
+                
+                // Create score text
+                scoreText = this.add.text(20, 20, 'SCORE: 0', { 
+                    fontSize: '28px', 
+                    fill: '#4fc3f7',
+                    fontFamily: 'Arial, sans-serif',
+                    stroke: '#0a192f',
+                    strokeThickness: 4
+                });
+                
+                // Create game over text (initially hidden)
+                this.gameOverText = this.add.text(config.width / 2, config.height / 2 - 50, 'GAME OVER', {
+                    fontSize: '64px',
+                    fill: '#ff5252',
+                    fontFamily: 'Arial, sans-serif',
+                    stroke: '#0a192f',
+                    strokeThickness: 6
+                });
+                this.gameOverText.setOrigin(0.5);
+                this.gameOverText.setVisible(false);
+                
+                this.restartText = this.add.text(config.width / 2, config.height / 2 + 30, 'Press RESTART to play again', {
+                    fontSize: '24px',
+                    fill: '#b3e5fc',
+                    fontFamily: 'Arial, sans-serif',
+                    stroke: '#0a192f',
+                    strokeThickness: 4
+                });
+                this.restartText.setOrigin(0.5);
+                this.restartText.setVisible(false);
+                
+                // Initialize stats
+                updateStats();
+                
+                // Start the game in a paused state
+                this.physics.pause();
+                
+                // Display start message
+                this.startText = this.add.text(config.width / 2, config.height / 2, 'Press START to begin', {
+                    fontSize: '32px',
+                    fill: '#4fc3f7',
+                    fontFamily: 'Arial, sans-serif',
+                    stroke: '#0a192f',
+                    strokeThickness: 4
+                });
+                this.startText.setOrigin(0.5);
+            }
+            
+            // Update game state
+            function update(time, delta) {
+                if (gameOver || !gameStarted || gamePaused) return;
+                
+                // Move player with keyboard
+                player.body.setVelocity(0);
+                
+                if (cursors.left.isDown || this.wasd.A.isDown || leftBtn) {
+                    player.body.setVelocityX(-300);
+                } else if (cursors.right.isDown || this.wasd.D.isDown || rightBtn) {
+                    player.body.setVelocityX(300);
+                }
+                
+                if (cursors.up.isDown || this.wasd.W.isDown || upBtn) {
+                    player.body.setVelocityY(-300);
+                } else if (cursors.down.isDown || this.wasd.S.isDown || downBtn) {
+                    player.body.setVelocityY(300);
+                }
+                
+                // Spawn asteroids
+                spawnTimer += delta;
+                if (spawnTimer > asteroidSpawnRate) {
+                    spawnAsteroid(this);
+                    spawnTimer = 0;
+                    
+                    // Gradually increase difficulty
+                    if (asteroidSpawnRate > 300) {
+                        asteroidSpawnRate -= 5;
+                    }
+                    if (asteroidSpeed < 350) {
+                        asteroidSpeed += 1;
+                    }
+                }
+                
+                // Update score
+                score += delta / 100;
+                scoreText.setText('SCORE: ' + Math.floor(score));
+                updateStats();
+            }
+            
+            // Spawn a new asteroid
+            function spawnAsteroid(scene) {
+                let x = Phaser.Math.Between(50, config.width - 50);
+                let y = -50;
+                let size = Phaser.Math.Between(25, 45);
+                
+                // Create asteroid with a random shape
+                let points = [];
+                for (let i = 0; i < 8; i++) {
+                    let angle = (i / 8) * Math.PI * 2;
+                    let radius = size / 2 + Phaser.Math.Between(-5, 10);
+                    points.push({
+                        x: Math.cos(angle) * radius,
+                        y: Math.sin(angle) * radius
+                    });
+                }
+                
+                let asteroid = scene.add.polygon(x, y, points, 0x78909c);
+                asteroid.setStrokeStyle(2, 0x546e7a);
+                
+                scene.physics.add.existing(asteroid);
+                asteroid.body.setVelocityY(Phaser.Math.Between(asteroidSpeed, asteroidSpeed + 50));
+                asteroid.body.setAngularVelocity(Phaser.Math.Between(-30, 30));
+                
+                asteroids.add(asteroid);
+                
+                // Remove asteroid when it goes off screen
+                asteroid.body.onWorldBounds = true;
+                scene.physics.world.on('worldbounds', function(body) {
+                    if (body.gameObject === asteroid && body.blocked.down) {
+                        asteroid.destroy();
+                        asteroidsDodged++;
+                        updateStats();
+                    }
+                });
+            }
+            
+            // Handle asteroid collision
+            function hitAsteroid(player, asteroid) {
+                if (gameOver) return;
+                
+                gameOver = true;
+                this.physics.pause();
+                player.setTint(0xff5252);
+                
+                // Show game over text
+                this.gameOverText.setVisible(true);
+                this.restartText.setVisible(true);
+                
+                // Update high score if needed
+                if (score > highScore) {
+                    highScore = Math.floor(score);
+                    localStorage.setItem('spaceDodgeHighScore', highScore);
+                    updateStats();
+                }
+                
+                // Update button states
+                pauseBtn.disabled = true;
+                restartBtn.disabled = false;
+            }
+            
+            // Set up mobile controls
+            function setupMobileControls() {
+                // Set up event listeners for mobile controls
+                document.getElementById('left-btn').addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    leftBtn = true;
+                });
+                document.getElementById('left-btn').addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    leftBtn = false;
+                });
+                
+                document.getElementById('right-btn').addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    rightBtn = true;
+                });
+                document.getElementById('right-btn').addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    rightBtn = false;
+                });
+                
+                document.getElementById('up-btn').addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    upBtn = true;
+                });
+                document.getElementById('up-btn').addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    upBtn = false;
+                });
+                
+                document.getElementById('down-btn').addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    downBtn = true;
+                });
+                document.getElementById('down-btn').addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    downBtn = false;
+                });
+            }
+            
+            // Game control functions
+            startBtn.addEventListener('click', function() {
+                if (!gameStarted) {
+                    gameStarted = true;
+                    game.scene.scenes[0].physics.resume();
+                    game.scene.scenes[0].startText.setVisible(false);
+                    startBtn.textContent = 'RESUME';
+                    pauseBtn.disabled = false;
+                    restartBtn.disabled = false;
+                } else if (gamePaused) {
+                    gamePaused = false;
+                    game.scene.scenes[0].physics.resume();
+                    pauseBtn.textContent = 'PAUSE';
+                }
+            });
+            
+            pauseBtn.addEventListener('click', function() {
+                if (gameStarted && !gameOver) {
+                    gamePaused = !gamePaused;
+                    if (gamePaused) {
+                        game.scene.scenes[0].physics.pause();
+                        this.textContent = 'RESUME';
+                    } else {
+                        game.scene.scenes[0].physics.resume();
+                        this.textContent = 'PAUSE';
+                    }
+                }
+            });
+            
+            restartBtn.addEventListener('click', function() {
+                // Reset game state
+                score = 0;
+                asteroidsDodged = 0;
+                gameOver = false;
+                gameStarted = true;
+                gamePaused = false;
+                asteroidSpawnRate = 1000;
+                asteroidSpeed = 150;
+                
+                // Clear asteroids
+                asteroids.clear(true, true);
+                
+                // Reset player position and appearance
+                player.x = config.width / 2;
+                player.y = config.height - 100;
+                player.body.setVelocity(0);
+                player.clearTint();
+                
+                // Hide game over text
+                game.scene.scenes[0].gameOverText.setVisible(false);
+                game.scene.scenes[0].restartText.setVisible(false);
+                
+                // Resume physics
+                game.scene.scenes[0].physics.resume();
+                
+                // Update UI
+                pauseBtn.textContent = 'PAUSE';
+                pauseBtn.disabled = false;
+                updateStats();
+            });
+            
+            shareBtn.addEventListener('click', function() {
+                // In a real implementation, this would share the score to social media
+                // For this demo, we'll just show an alert
+                if (gameOver || score > 0) {
+                    alert(`Sharing your score of ${Math.floor(score)}! In a real game, this would post to social media.`);
+                } else {
+                    alert("Play the game first to get a score to share!");
+                }
+            });
+            
+            // Pause with spacebar
+            document.addEventListener('keydown', function(event) {
+                if (event.code === 'Space' && gameStarted && !gameOver) {
+                    event.preventDefault();
+                    gamePaused = !gamePaused;
+                    if (gamePaused) {
+                        game.scene.scenes[0].physics.pause();
+                        pauseBtn.textContent = 'RESUME';
+                    } else {
+                        game.scene.scenes[0].physics.resume();
+                        pauseBtn.textContent = 'PAUSE';
+                    }
+                }
+            });
+            
+            // Initialize button states
+            updateStats();
+            pauseBtn.disabled = true;
+            restartBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
